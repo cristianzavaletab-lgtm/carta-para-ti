@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Ti 💖</title>
+    
+    <!-- Fuentes de Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Poppins:wght@300;400;600&family=Satisfy&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ============================================
+           ESTILOS GLOBALES Y RESET
+        ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffd4e5 50%, #ffb3d9 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* ============================================
+           CANVAS PARA FONDO ANIMADO DE CORAZONES
+        ============================================ */
+        #heartCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ============================================
+           PARTÍCULAS DE BRILLO (LUCECITAS)
+        ============================================ */
+        .sparkle {
+            position: fixed;
+            width: 3px;
+            height: 3px;
+            background: rgba(255, 215, 0, 0.8);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+            animation: sparkleFloat 3s infinite ease-in-out;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        @keyframes sparkleFloat {
+            0%, 100% {
+                transform: translateY(0) scale(1);
+                opacity: 0;
+            }
+            50% {
+                transform: translateY(-20px) scale(1.5);
+                opacity: 1;
+            }
+        }
+
+        /* ============================================
+           CONTENEDOR PRINCIPAL
+        ============================================ */
+        .container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* ============================================
+           TÍTULO PRINCIPAL CON ANIMACIÓN
+        ============================================ */
+        .title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            color: #ff1493;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 6px rgba(255, 20, 147, 0.3);
+            animation: fadeInDown 1.5s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================
+           SUBTÍTULO ADICIONAL
+        ============================================ */
+        .subtitle {
+            font-family: 'Satisfy', cursive;
+            font-size: 1.5rem;
+            color: #ff69b4;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: fadeIn 2s ease-out 0.5s backwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ============================================
+           BOTÓN PRINCIPAL
+        ============================================ */
+        .main-button {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.3rem;
+            padding: 18px 40px;
+            background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(196, 69, 105, 0.4);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+            z-index: 100;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Efecto de brillo en el botón */
+        .main-button::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .main-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(196, 69, 105, 0.6);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* ============================================
+           SOBRE/CARTA - CONTENEDOR
+        ============================================ */
+        .letter-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .letter-container.active {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* ============================================
+           SOBRE (ENVELOPE)
+        ============================================ */
+        .envelope {
+            position: relative;
+            width: 90%;
+            max-width: 500px;
+            height: 350px;
+            background: #f7e7dc;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: envelopeOpen 1s ease forwards;
+        }
+
+        @keyframes envelopeOpen {
+            0% {
+                transform: scale(0.5) rotateX(90deg);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) rotateX(0deg);
+                opacity: 1;
+            }
+        }
+
+        /* Tapa del sobre */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #ffc3a0 0%, #ffafbd 100%);
+            border-radius: 10px 10px 0 0;
+            transform-origin: top;
+            animation: flapOpen 1s ease 0.5s forwards;
+            z-index: 10;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+        }
+
+        @keyframes flapOpen {
+            0% {
+                transform: rotateX(0deg);
+            }
+            100% {
+                transform: rotateX(-180deg);
+            }
+        }
+
+        /* Sello del sobre */
+        .envelope-stamp {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            z-index: 5;
+            animation: stampPop 0.5s ease 1.5s backwards;
+        }
+
+        @keyframes stampPop {
+            0% {
+                transform: scale(0) rotate(-45deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        /* ============================================
+           CARTA INTERNA
+        ============================================ */
+        .letter-content {
+            position: absolute;
+            top: 30px;
+            left: 5%;
+            width: 90%;
+            height: 85%;
+            background: white;
+            border-radius: 10px;
+            padding: 30px 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            overflow-y: auto;
+            animation: letterSlideUp 1s ease 1.2s forwards;
+            opacity: 0;
+            background-image: 
+                linear-gradient(rgba(255, 182, 193, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 182, 193, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        @keyframes letterSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ============================================
+           TEXTO DENTRO DE LA CARTA
+        ============================================ */
+        .letter-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: #333;
+            line-height: 1.8;
+            text-align: justify;
+        }
+
+        .letter-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: #ff1493;
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        /* Decoración bajo el título */
+        .letter-title::after {
+            content: '♥';
+            display: block;
+            font-size: 1rem;
+            color: #ff69b4;
+            margin-top: 5px;
+            animation: heartBeat 1.5s infinite;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        /* Efecto de máquina de escribir */
+        .typewriter {
+            overflow: hidden;
+            white-space: pre-wrap;
+            border-right: 2px solid #ff1493;
+            animation: blink 0.7s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        /* ============================================
+           BOTÓN DE CERRAR CARTA
+        ============================================ */
+        .close-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff6b9d;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.4);
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .close-button:hover {
+            background: #c44569;
+            transform: rotate(90deg);
+        }
+
+        /* ============================================
+           CORAZONES FLOTANTES ALREDEDOR DEL TEXTO
+        ============================================ */
+        .floating-heart {
+            position: fixed;
+            font-size: 2rem;
+            color: #ff69b4;
+            animation: floatHeart 4s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.7;
+        }
+
+        @keyframes floatHeart {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-30px) rotate(10deg);
+            }
+        }
+
+        /* ============================================
+           ROSAS DECORATIVAS
+        ============================================ */
+        .rose {
+            position: fixed;
+            font-size: 3rem;
+            animation: roseFloat 6s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 3;
+            opacity: 0.6;
+        }
+
+        @keyframes roseFloat {
+            0%, 100% {
+                transform: translateY(0) rotate(-5deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(5deg);
+            }
+        }
+
+        /* ============================================
+           CONTADOR DE AMOR
+        ============================================ */
+        .love-counter {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 20px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            font-family: 'Poppins', sans-serif;
+            animation: slideInLeft 1s ease;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .love-counter h3 {
+            font-size: 0.9rem;
+            color: #ff1493;
+            margin-bottom: 5px;
+        }
+
+        .counter-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #c44569;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* ============================================
+           CONTROL DE MÚSICA
+        ============================================ */
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 50px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1001;
+        }
+
+        .music-control button {
+            background: #ff6b9d;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .music-control button:hover {
+            background: #c44569;
+            transform: scale(1.1);
+        }
+
+        .music-control input[type="range"] {
+            width: 100px;
+            cursor: pointer;
+        }
+
+        /* ============================================
+           MENSAJE FINAL ESPECIAL
+        ============================================ */
+        .final-message {
+            display: none;
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(196, 69, 105, 0.5);
+            font-family: 'Satisfy', cursive;
+            font-size: 1.2rem;
+            z-index: 1002;
+            animation: bounceIn 1s ease;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: translateX(-50%) scale(0);
+            }
+            50% {
+                transform: translateX(-50%) scale(1.1);
+            }
+            100% {
+                transform: translateX(-50%) scale(1);
+            }
+        }
+
+        .final-message.show {
+            display: block;
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+        ============================================ */
+        @media (max-width: 600px) {
+            .title {
+                font-size: 2.5rem;
+            }
+
+            .subtitle {
+                font-size: 1.2rem;
+            }
+
+            .main-button {
+                font-size: 1.1rem;
+                padding: 15px 30px;
+            }
+
+            .letter-content {
+                padding: 20px 15px;
+            }
+
+            .letter-title {
+                font-size: 1.5rem;
+            }
+
+            .letter-text {
+                font-size: 0.9rem;
+            }
+
+            .love-counter {
+                top: 10px;
+                left: 10px;
+                padding: 10px 15px;
+            }
+
+            .love-counter h3 {
+                font-size: 0.8rem;
+            }
+
+            .counter-value {
+                font-size: 1.2rem;
+            }
+
+            .music-control {
+                bottom: 10px;
+                right: 10px;
+            }
+
+            .final-message {
+                font-size: 1rem;
+                padding: 15px 20px;
+                bottom: 80px;
+            }
+        }
+
+        /* Ocultar clase */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Canvas para corazones de fondo -->
+    <canvas id="heartCanvas"></canvas>
+
+    <!-- Contador de amor -->
+    <div class="love-counter">
+        <h3>💕 Latidos por ti</h3>
+        <div class="counter-value" id="loveCounter">0</div>
+    </div>
+
+    <!-- Contenedor principal -->
+    <div class="container">
+        <h1 class="title">Para Ti 💖</h1>
+        <p class="subtitle">Un mensaje especial te espera...</p>
+        <button class="main-button" id="openLetterBtn">Haz clic aquí, amor 💌</button>
+    </div>
+
+    <!-- Contenedor de la carta/sobre -->
+    <div class="letter-container" id="letterContainer">
+        <div class="envelope">
+            <div class="envelope-stamp">💌</div>
+            <div class="envelope-flap"></div>
+            <div class="letter-content">
+                <button class="close-button" id="closeBtn">✕</button>
+                <h2 class="letter-title">Mi Amor</h2>
+                <div class="letter-text">
+                    <p class="typewriter" id="typewriterText"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensaje final que aparece después de leer -->
+    <div class="final-message" id="finalMessage">
+        ¡Te amo más que ayer, pero menos que mañana! 💖
+    </div>
+
+    <!-- Control de música -->
+    <div class="music-control">
+        <button id="musicToggle">🔊</button>
+        <input type="range" id="volumeControl" min="0" max="100" value="50">
+    </div>
+
+    <!-- Audio de fondo (música romántica) -->
+    <audio id="bgMusic" loop>
+        <source src="music/Sebastian Yatra - En Guerra.mp3" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <script>
+        /* ============================================
+           JAVASCRIPT - FUNCIONALIDAD PRINCIPAL
+        ============================================ */
+
+        // Elementos del DOM
+        const openLetterBtn = document.getElementById('openLetterBtn');
+        const letterContainer = document.getElementById('letterContainer');
+        const closeBtn = document.getElementById('closeBtn');
+        const typewriterText = document.getElementById('typewriterText');
+        const bgMusic = document.getElementById('bgMusic');
+        const musicToggle = document.getElementById('musicToggle');
+        const volumeControl = document.getElementById('volumeControl');
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+        const loveCounter = document.getElementById('loveCounter');
+        const finalMessage = document.getElementById('finalMessage');
+
+        // Configurar tamaño del canvas
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Ajustar canvas al redimensionar ventana
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        /* ============================================
+           CONTADOR DE LATIDOS DE AMOR
+        ============================================ */
+        let loveCount = 0;
+        setInterval(() => {
+            loveCount++;
+            loveCounter.textContent = loveCount.toLocaleString();
+        }, 100); // Incrementa cada 100ms (como latidos del corazón)
+
+        /* ============================================
+           MENSAJE ROMÁNTICO CON TOQUE PROGRAMADOR
+        ============================================ */
+        const message = `Desde lejos, pero más cerca que nunca en mi corazón. 
+Cada latido te recuerda, cada línea de código lleva tu nombre.
+
+/* Declaración de amor en código */
+function myLove() {
+    while (true) {
+        console.log("Te amo infinitamente");
+        if (distancia > 0) {
+            corazon.latir();
+            pensamientos.enviarte();
+        }
+    }
+}
+
+Eres el bug más hermoso que nunca querré resolver, 
+el algoritmo perfecto que siempre quiero ejecutar.
+Mi corazón hace commit de cada momento contigo,
+y aunque estemos en branches diferentes,
+nuestro merge siempre será perfecto.
+
+try {
+    amar();
+} catch (imposible) {
+    // Nunca llegaremos aquí, porque amarte es posible
+}
+
+// Tu nombre está en cada variable de mi código
+const miMundo = tú;
+let felicidad = infinita;
+const promesa = "para siempre";
+
+if (vida.includes(tú)) {
+    return "Todo tiene sentido";
+}
+
+Para siempre tuyo,
+Tu programador enamorado 💻❤️`;
+
+        /* ============================================
+           ABRIR CARTA Y EFECTO MÁQUINA DE ESCRIBIR
+        ============================================ */
+        openLetterBtn.addEventListener('click', () => {
+            letterContainer.classList.add('active');
+            openLetterBtn.classList.add('hidden');
+            
+            // Iniciar música de fondo
+            bgMusic.play().catch(e => console.log('Error al reproducir música:', e));
+            
+            // Esperar a que la animación del sobre termine
+            setTimeout(() => {
+                typeWriter(message, 0);
+            }, 2000);
+            
+            // Crear corazones flotantes
+            createFloatingHearts();
+            
+            // Crear rosas decorativas
+            createRoses();
+        });
+
+        /* ============================================
+           CERRAR CARTA
+        ============================================ */
+        closeBtn.addEventListener('click', () => {
+            letterContainer.classList.remove('active');
+            openLetterBtn.classList.remove('hidden');
+            typewriterText.textContent = '';
+            finalMessage.classList.remove('show');
+        });
+
+        /* ============================================
+           EFECTO MÁQUINA DE ESCRIBIR
+        ============================================ */
+        function typeWriter(text, index) {
+            if (index < text.length) {
+                typewriterText.textContent += text.charAt(index);
+                
+                // Auto-scroll mientras escribe
+                const letterContent = document.querySelector('.letter-content');
+                letterContent.scrollTop = letterContent.scrollHeight;
+                
+                setTimeout(() => typeWriter(text, index + 1), 50);
+            } else {
+                // Quitar el cursor parpadeante al terminar
+                typewriterText.style.borderRight = 'none';
+                
+                // Mostrar mensaje final después de terminar de escribir
+                setTimeout(() => {
+                    finalMessage.classList.add('show');
+                }, 1000);
+            }
+        }
+
+        /* ============================================
+           CONTROL DE MÚSICA
+        ============================================ */
+        let isPlaying = true;
+        
+        musicToggle.addEventListener('click', () => {
+            if (isPlaying) {
+                bgMusic.pause();
+                musicToggle.textContent = '🔇';
+            } else {
+                bgMusic.play().catch(e => console.log('Error:', e));
+                musicToggle.textContent = '🔊';
+            }
+            isPlaying = !isPlaying;
+        });
+
+        // Control de volumen
+        volumeControl.addEventListener('input', (e) => {
+            bgMusic.volume = e.target.value / 100;
+        });
+
+        // Establecer volumen inicial
+        bgMusic.volume = 0.5;
+
+        /* ============================================
+           ANIMACIÓN DE CORAZONES EN CANVAS
+        ============================================ */
+        class Heart {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 100;
+                this.size = Math.random() * 20 + 10;
+                this.speed = Math.random() * 2 + 1;
+                this.opacity = Math.random() * 0.5 + 0.3;
+                this.wobble = Math.random() * 2;
+            }
+
+            update() {
+                this.y -= this.speed;
+                this.x += Math.sin(this.y * 0.01) * this.wobble; // Movimiento ondulante
+                
+                // Resetear cuando sale de la pantalla
+                if (this.y < -50) {
+                    this.y = canvas.height + 50;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = '#ff69b4';
+                
+                // Dibujar corazón
+                ctx.beginPath();
+                const x = this.x;
+                const y = this.y;
+                const size = this.size;
+                
+                ctx.moveTo(x, y);
+                ctx.bezierCurveTo(x, y - size/2, x - size/2, y - size/2, x - size/2, y);
+                ctx.bezierCurveTo(x - size/2, y + size/3, x, y + size/2, x, y + size);
+                ctx.bezierCurveTo(x, y + size/2, x + size/2, y + size/3, x + size/2, y);
+                ctx.bezierCurveTo(x + size/2, y - size/2, x, y - size/2, x, y);
+                
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // Crear array de corazones (aumentado a 30)
+        const hearts = [];
+        for (let i = 0; i < 30; i++) {
+            hearts.push(new Heart());
+        }
+
+        // Animar corazones
+        function animateHearts() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            hearts.forEach(heart => {
+                heart.update();
+                heart.draw();
+            });
+            
+            requestAnimationFrame(animateHearts);
+        }
+
+        animateHearts();
+
+        /* ============================================
+           CORAZONES FLOTANTES ALREDEDOR DEL TEXTO
+        ============================================ */
+        function createFloatingHearts() {
+            const heartEmojis = ['💖', '💕', '💗', '💓', '💝', '💘'];
+            
+            for (let i = 0; i < 12; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'floating-heart';
+                    heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+                    heart.style.left = Math.random() * 90 + '%';
+                    heart.style.top = Math.random() * 90 + '%';
+                    heart.style.animationDelay = Math.random() * 2 + 's';
+                    heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                    document.body.appendChild(heart);
+                    
+                    // Eliminar después de un tiempo
+                    setTimeout(() => heart.remove(), 15000);
+                }, i * 200);
+            }
+        }
+
+        /* ============================================
+           ROSAS DECORATIVAS
+        ============================================ */
+        function createRoses() {
+            const positions = [
+                {left: '5%', top: '10%'},
+                {left: '95%', top: '15%'},
+                {left: '10%', top: '80%'},
+                {left: '90%', top: '85%'}
+            ];
+
+            positions.forEach((pos, index) => {
+                setTimeout(() => {
+                    const rose = document.createElement('div');
+                    rose.className = 'rose';
+                    rose.textContent = '🌹';
+                    rose.style.left = pos.left;
+                    rose.style.top = pos.top;
+                    rose.style.animationDelay = (index * 0.3) + 's';
+                    document.body.appendChild(rose);
+                }, index * 500);
+            });
+        }
+
+        /* ============================================
+           PARTÍCULAS DE BRILLO (LUCECITAS)
+        ============================================ */
+        function createSparkles() {
+            for (let i = 0; i < 40; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.left = Math.random() * 100 + '%';
+                sparkle.style.top = Math.random() * 100 + '%';
+                sparkle.style.animationDelay = Math.random() * 3 + 's';
+                sparkle.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                document.body.appendChild(sparkle);
+            }
+        }
+
+        // Crear partículas al cargar
+        createSparkles();
+
+        /* ============================================
+           RECREAR PARTÍCULAS PERIÓDICAMENTE
+        ============================================ */
+        setInterval(() => {
+            // Eliminar partículas viejas
+            document.querySelectorAll('.sparkle').forEach(s => s.remove());
+            // Crear nuevas
+            createSparkles();
+        }, 10000);
+
+      /* ============================================
+           EFECTO DE CLICK EN CUALQUIER PARTE
+        ============================================ */
+        document.addEventListener('click', (e) => {
+            // Crear mini corazones en el lugar del click
+            if (!e.target.closest('.main-button') && 
+                !e.target.closest('.close-button') && 
+                !e.target.closest('.music-control')) {
+                createClickHeart(e.clientX, e.clientY);
+            }
+        });
+
+        function createClickHeart(x, y) {
+            const heart = document.createElement('div');
+            heart.style.position = 'fixed';
+            heart.style.left = x + 'px';
+            heart.style.top = y + 'px';
+            heart.style.fontSize = '1.5rem';
+            heart.style.color = '#ff69b4';
+            heart.style.pointerEvents = 'none';
+            heart.style.zIndex = '9999';
+            heart.textContent = '💖';
+            heart.style.animation = 'floatUp 2s ease-out forwards';
+            
+            document.body.appendChild(heart);
+            
+            setTimeout(() => heart.remove(), 2000);
+        }
+
+        // Agregar animación para los corazones del click
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes floatUp {
+                0% {
+                    opacity: 1;
+                    transform: translateY(0) scale(1);
+                }
+                100% {
+                    opacity: 0;
+                    transform: translateY(-100px) scale(0.3);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        /* ============================================
+           EFECTO DE CONFETTI AL ABRIR LA CARTA
+        ============================================ */
+        function createConfetti() {
+            const colors = ['#ff6b9d', '#ffc3a0', '#ffafbd', '#ffd700', '#ff69b4'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.style.position = 'fixed';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.top = '-10px';
+                    confetti.style.width = '10px';
+                    confetti.style.height = '10px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.opacity = '0.8';
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    confetti.style.pointerEvents = 'none';
+                    confetti.style.zIndex = '999';
+                    confetti.style.animation = `confettiFall ${2 + Math.random() * 2}s linear forwards`;
+                    
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 50);
+            }
+        }
+
+        // Agregar animación de confetti
+        const confettiStyle = document.createElement('style');
+        confettiStyle.textContent = `
+            @keyframes confettiFall {
+                0% {
+                    transform: translateY(0) rotate(0deg);
+                }
+                100% {
+                    transform: translateY(100vh) rotate(720deg);
+                }
+            }
+        `;
+        document.head.appendChild(confettiStyle);
+
+        // Llamar al confetti cuando se abre la carta
+        openLetterBtn.addEventListener('click', () => {
+            setTimeout(() => {
+                createConfetti();
+            }, 1500);
+        });
+
+        /* ============================================
+           MENSAJE ALEATORIO AL PASAR EL MOUSE
+        ============================================ */
+        const loveMessages = [
+            "Te amo 💕",
+            "Eres mi todo 💖",
+            "Mi corazón es tuyo 💗",
+            "Eres perfecta 💝",
+            "Gracias por existir 💓",
+            "Mi amor eterno 💘"
+        ];
+
+        let messageTimeout;
+        openLetterBtn.addEventListener('mouseenter', () => {
+            clearTimeout(messageTimeout);
+            const randomMsg = loveMessages[Math.floor(Math.random() * loveMessages.length)];
+            const msgElement = document.createElement('div');
+            msgElement.textContent = randomMsg;
+            msgElement.style.position = 'fixed';
+            msgElement.style.bottom = '200px';
+            msgElement.style.left = '50%';
+            msgElement.style.transform = 'translateX(-50%)';
+            msgElement.style.background = 'rgba(255, 107, 157, 0.95)';
+            msgElement.style.color = 'white';
+            msgElement.style.padding = '10px 20px';
+            msgElement.style.borderRadius = '20px';
+            msgElement.style.fontSize = '1rem';
+            msgElement.style.fontFamily = "'Satisfy', cursive";
+            msgElement.style.zIndex = '1000';
+            msgElement.style.animation = 'fadeIn 0.5s ease';
+            msgElement.style.pointerEvents = 'none';
+            
+            document.body.appendChild(msgElement);
+            
+            messageTimeout = setTimeout(() => {
+                msgElement.style.animation = 'fadeOut 0.5s ease';
+                setTimeout(() => msgElement.remove(), 500);
+            }, 2000);
+        });
+
+        // Animación fade out
+        const fadeStyle = document.createElement('style');
+        fadeStyle.textContent = `
+            @keyframes fadeOut {
+                from { opacity: 1; }
+                to { opacity: 0; }
+            }
+        `;
+        document.head.appendChild(fadeStyle);
+
+        /* ============================================
+           EFECTO DE ESCRITURA EN EL TÍTULO
+        ============================================ */
+        const titleElement = document.querySelector('.title');
+        const originalTitle = titleElement.textContent;
+        titleElement.textContent = '';
+        
+        let titleIndex = 0;
+        function writeTitle() {
+            if (titleIndex < originalTitle.length) {
+                titleElement.textContent += originalTitle.charAt(titleIndex);
+                titleIndex++;
+                setTimeout(writeTitle, 150);
+            }
+        }
+        
+        // Iniciar escritura del título después de un momento
+        setTimeout(writeTitle, 500);
+
+        /* ============================================
+           CAMBIO DE COLORES DE FONDO GRADUAL
+        ============================================ */
+        const gradients = [
+            'linear-gradient(135deg, #ffeef8 0%, #ffd4e5 50%, #ffb3d9 100%)',
+            'linear-gradient(135deg, #fff0f5 0%, #ffe4e1 50%, #ffc0cb 100%)',
+            'linear-gradient(135deg, #fff5ee 0%, #ffd4d4 50%, #ffb6c1 100%)',
+        ];
+        
+        let currentGradient = 0;
+        setInterval(() => {
+            currentGradient = (currentGradient + 1) % gradients.length;
+            document.body.style.background = gradients[currentGradient];
+        }, 15000); // Cambiar cada 15 segundos
+
+        /* ============================================
+           SISTEMA DE NOTIFICACIONES ROMÁNTICAS
+        ============================================ */
+        const notifications = [
+            "💕 Estás leyendo un mensaje hecho con amor...",
+            "💖 Cada palabra aquí fue escrita pensando en ti...",
+            "💗 Este momento es especial porque tú lo estás viviendo...",
+            "💝 Gracias por estar aquí, mi amor...",
+        ];
+
+        let notificationIndex = 0;
+        
+        function showNotification() {
+            if (letterContainer.classList.contains('active')) {
+                const notification = document.createElement('div');
+                notification.textContent = notifications[notificationIndex];
+                notification.style.position = 'fixed';
+                notification.style.top = '20px';
+                notification.style.right = '-400px';
+                notification.style.background = 'linear-gradient(135deg, #ff6b9d, #c44569)';
+                notification.style.color = 'white';
+                notification.style.padding = '15px 25px';
+                notification.style.borderRadius = '10px';
+                notification.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.3)';
+                notification.style.fontSize = '0.9rem';
+                notification.style.fontFamily = "'Poppins', sans-serif";
+                notification.style.zIndex = '10000';
+                notification.style.transition = 'right 0.5s ease';
+                notification.style.maxWidth = '300px';
+                
+                document.body.appendChild(notification);
+                
+                // Animar entrada
+                setTimeout(() => {
+                    notification.style.right = '20px';
+                }, 100);
+                
+                // Animar salida
+                setTimeout(() => {
+                    notification.style.right = '-400px';
+                    setTimeout(() => notification.remove(), 500);
+                }, 4000);
+                
+                notificationIndex = (notificationIndex + 1) % notifications.length;
+            }
+        }
+
+        // Mostrar notificaciones cada cierto tiempo
+        setInterval(showNotification, 20000);
+
+        /* ============================================
+           EFECTO DE NIEVE DE CORAZONES (OPCIONAL)
+        ============================================ */
+        function createHeartSnow() {
+            const snow = document.createElement('div');
+            snow.textContent = ['💖', '💕', '💗'][Math.floor(Math.random() * 3)];
+            snow.style.position = 'fixed';
+            snow.style.left = Math.random() * 100 + '%';
+            snow.style.top = '-20px';
+            snow.style.fontSize = '1rem';
+            snow.style.opacity = '0.6';
+            snow.style.pointerEvents = 'none';
+            snow.style.zIndex = '2';
+            snow.style.animation = `snowFall ${5 + Math.random() * 5}s linear forwards`;
+            
+            document.body.appendChild(snow);
+            
+            setTimeout(() => snow.remove(), 10000);
+        }
+
+        // Agregar animación de nieve
+        const snowStyle = document.createElement('style');
+        snowStyle.textContent = `
+            @keyframes snowFall {
+                0% {
+                    transform: translateY(0) rotate(0deg);
+                }
+                100% {
+                    transform: translateY(100vh) rotate(360deg);
+                }
+            }
+        `;
+        document.head.appendChild(snowStyle);
+
+        // Crear nieve de corazones periódicamente
+        setInterval(createHeartSnow, 3000);
+
+        /* ============================================
+           GUARDAR FECHA DE VISITA
+        ============================================ */
+        const visitDate = new Date().toLocaleString('es-ES', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+
+        // Agregar fecha al final de la carta
+        setTimeout(() => {
+            if (letterContainer.classList.contains('active')) {
+                const dateElement = document.createElement('p');
+                dateElement.style.marginTop = '30px';
+                dateElement.style.textAlign = 'center';
+                dateElement.style.fontSize = '0.8rem';
+                dateElement.style.color = '#999';
+                dateElement.style.fontStyle = 'italic';
+                dateElement.textContent = `Leído con amor el ${visitDate}`;
+                document.querySelector('.letter-text').appendChild(dateElement);
+            }
+        }, 30000); // Agregar después de 30 segundos
+
+        /* ============================================
+           MENSAJE EN CONSOLA PARA DESARROLLADORES
+        ============================================ */
+        console.log('%c¡Hola, curioso/a! 💖', 'color: #ff1493; font-size: 20px; font-weight: bold;');
+        console.log('%cEste mensaje fue creado con mucho amor 💕', 'color: #ff69b4; font-size: 14px;');
+        console.log('%cif (love === true) { console.log("Para siempre juntos"); }', 'color: #c44569; font-size: 12px; font-family: monospace;');
+
+        /* ============================================
+           VIBRACIÓN EN MÓVILES (SI ESTÁ DISPONIBLE)
+        ============================================ */
+        openLetterBtn.addEventListener('click', () => {
+            if ('vibrate' in navigator) {
+                // Patrón de vibración: [vibrar, pausa, vibrar]
+                navigator.vibrate([100, 50, 100]);
+            }
+        });
+
+        /* ============================================
+           PREVENIR ZOOM ACCIDENTAL EN MÓVILES
+        ============================================ */
+        document.addEventListener('gesturestart', function (e) {
+            e.preventDefault();
+        });
+
+        /* ============================================
+           MENSAJE DE DESPEDIDA AL CERRAR
+        ============================================ */
+        window.addEventListener('beforeunload', (e) => {
+            if (letterContainer.classList.contains('active')) {
+                e.preventDefault();
+                e.returnValue = '¿Seguro que quieres irte? 💔';
+                return e.returnValue;
+            }
+        });
+
+        /* ============================================
+           AUTO-REPRODUCIR MÚSICA AL INTERACTUAR
+        ============================================ */
+        let firstInteraction = true;
+        document.addEventListener('click', () => {
+            if (firstInteraction) {
+                bgMusic.play().catch(e => console.log('Esperando interacción del usuario'));
+                firstInteraction = false;
+            }
+        }, { once: true });
+
+        /* ============================================
+           EFECTO DE TEXTO BRILLANTE
+        ============================================ */
+        const glowStyle = document.createElement('style');
+        glowStyle.textContent = `
+            @keyframes textGlow {
+                0%, 100% {
+                    text-shadow: 3px 3px 6px rgba(255, 20, 147, 0.3);
+                }
+                50% {
+                    text-shadow: 3px 3px 20px rgba(255, 20, 147, 0.8),
+                                 0 0 30px rgba(255, 105, 180, 0.6);
+                }
+            }
+            
+            .title {
+                animation: fadeInDown 1.5s ease-out, textGlow 3s ease-in-out infinite;
+            }
+        `;
+        document.head.appendChild(glowStyle);
+
+        /* ============================================
+           FINALIZACIÓN - TODO LISTO
+        ============================================ */
+        console.log('%c✨ Carta romántica cargada correctamente ✨', 'color: #ff1493; font-size: 16px; font-weight: bold;');
+        
+    </script>
+</body>
+</html>
